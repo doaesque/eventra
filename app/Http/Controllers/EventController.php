@@ -7,59 +7,78 @@ use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // display list of all events
     public function index()
     {
-        //
+        $events = Event::latest()->get();
+        return view('events.index', compact('events'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // show form to create a new event
     public function create()
     {
-        //
+        return view('events.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // validate and store a new event
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'event_date' => ['required', 'date'],
+            'location' => ['required', 'string', 'max:255'],
+            'quota' => ['required', 'integer', 'min:1'],
+        ], [
+            'title.required' => 'Nama kegiatan wajib diisi.',
+            'event_date.required' => 'Tanggal kegiatan wajib diisi.',
+            'event_date.date' => 'Format tanggal tidak valid.',
+            'location.required' => 'Lokasi kegiatan wajib diisi.',
+            'quota.required' => 'Kuota peserta wajib diisi.',
+            'quota.integer' => 'Kuota harus berupa angka.',
+            'quota.min' => 'Kuota minimal 1 peserta.',
+        ]);
+
+        Event::create($validated);
+
+        return redirect()->route('events.index')->with('success', 'Kegiatan berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Event $event)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // show form to edit an existing event
     public function edit(Event $event)
     {
-        //
+        return view('events.edit', compact('event'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // validate and update an existing event
     public function update(Request $request, Event $event)
     {
-        //
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'event_date' => ['required', 'date'],
+            'location' => ['required', 'string', 'max:255'],
+            'quota' => ['required', 'integer', 'min:1'],
+        ], [
+            'title.required' => 'Nama kegiatan wajib diisi.',
+            'event_date.required' => 'Tanggal kegiatan wajib diisi.',
+            'event_date.date' => 'Format tanggal tidak valid.',
+            'location.required' => 'Lokasi kegiatan wajib diisi.',
+            'quota.required' => 'Kuota peserta wajib diisi.',
+            'quota.integer' => 'Kuota harus berupa angka.',
+            'quota.min' => 'Kuota minimal 1 peserta.',
+        ]);
+
+        $event->update($validated);
+
+        return redirect()->route('events.index')->with('success', 'Kegiatan berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // delete an event from database
     public function destroy(Event $event)
     {
-        //
+        $event->delete();
+
+        return redirect()->route('events.index')->with('success', 'Kegiatan berhasil dihapus.');
     }
 }
