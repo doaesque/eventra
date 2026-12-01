@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="fw-bold mb-0">Daftar Peserta</h4>
+    <h3 class="fw-bold mb-0">Daftar Peserta</h3>
     <a href="{{ route('participants.create') }}" class="btn btn-dark">+ Tambah Peserta</a>
 </div>
 
@@ -14,7 +14,7 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-4">No</th>
+                        <th class="ps-4">#</th>
                         <th>Nama Lengkap</th>
                         <th>Email</th>
                         <th>No. HP</th>

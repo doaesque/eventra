@@ -5,16 +5,16 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="fw-bold mb-0">Daftar Kegiatan</h3>
-    <a href="{{ route('events.create') }}" class="btn btn-dark btn-sm">+ Tambah Kegiatan</a>
+    <a href="{{ route('registrations.create') }}" class="btn btn-dark">+ Tambah Kegiatan</a>
 </div>
 
 <div class="card border-0 shadow-sm">
-    <div class="card-body">
+    <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>#</th>
+                        <th class="ps-4">#</th>
                         <th>Nama Kegiatan</th>
                         <th>Tanggal</th>
                         <th>Lokasi</th>
@@ -25,7 +25,7 @@
                 <tbody>
                     @forelse ($events as $index => $event)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td class="ps-4">{{ $index + 1 }}</td>
                         <td>
                             <div class="fw-semibold">{{ $event->title }}</div>
                             @if ($event->description)
