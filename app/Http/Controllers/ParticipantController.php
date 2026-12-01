@@ -7,59 +7,63 @@ use Illuminate\Http\Request;
 
 class ParticipantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // display list of all participants
     public function index()
     {
-        //
+        $participants = Participant::latest()->get();
+        return view('participants.index', compact('participants'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // show form to create a new participant
     public function create()
     {
-        //
+        return view('participants.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // validate and store a newly created participant
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'email'       => 'required|email|max:255|unique:participants,email',
+            'phone'       => 'required|string|max:20',
+            'institution' => 'required|string|max:255',
+        ]);
+
+        Participant::create($validated);
+
+        return redirect()->route('participants.index')
+                         ->with('success', 'Data peserta berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Participant $participant)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // show form to edit an existing participant
     public function edit(Participant $participant)
     {
-        //
+        return view('participants.edit', compact('participant'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // validate and update an existing participant
     public function update(Request $request, Participant $participant)
     {
-        //
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'email'       => 'required|email|max:255|unique:participants,email,' . $participant->id,
+            'phone'       => 'required|string|max:20',
+            'institution' => 'required|string|max:255',
+        ]);
+
+        $participant->update($validated);
+
+        return redirect()->route('participants.index')
+                         ->with('success', 'Data peserta berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // delete a participant from database
     public function destroy(Participant $participant)
     {
-        //
+        $participant->delete();
+
+        return redirect()->route('participants.index')
+                         ->with('success', 'Data peserta berhasil dihapus.');
     }
 }
