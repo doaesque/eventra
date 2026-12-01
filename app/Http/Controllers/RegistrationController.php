@@ -32,7 +32,44 @@ class RegistrationController extends Controller
             'participant_id'    => 'required|exists:participants,id',
             'registration_date' => 'required|date',
             'status'            => 'required|in:pending,confirmed,cancelled',
+        ], [
+            'event_id.required'          => 'Kegiatan wajib dipilih.',
+            'event_id.exists'            => 'Kegiatan yang dipilih tidak valid.',
+            'participant_id.required'    => 'Peserta wajib dipilih.',
+            'participant_id.exists'      => 'Peserta yang dipilih tidak valid.',
+            'registration_date.required' => 'Tanggal pendaftaran wajib diisi.',
+            'registration_date.date'     => 'Format tanggal pendaftaran tidak valid.',
+            'status.required'            => 'Status pendaftaran wajib dipilih.',
+            'status.in'                  => 'Status pendaftaran tidak valid.',
         ]);
+
+        // load selected event to check quota limit
+        $event = Event::findOrFail($validated['event_id']);
+
+        // reject duplicate active registration for the same participant and event
+        $alreadyRegistered = Registration::where('event_id', $event->id)
+            ->where('participant_id', $validated['participant_id'])
+            ->where('status', '!=', 'cancelled')
+            ->exists();
+
+        if ($alreadyRegistered) {
+            return back()
+                ->withErrors(['participant_id' => 'Peserta ini sudah terdaftar pada kegiatan tersebut.'])
+                ->withInput();
+        }
+
+        // check remaining quota for non-cancelled registrations
+        if ($validated['status'] !== 'cancelled') {
+            $activeCount = Registration::where('event_id', $event->id)
+                ->where('status', '!=', 'cancelled')
+                ->count();
+
+            if ($activeCount >= $event->quota) {
+                return back()
+                    ->withErrors(['event_id' => 'Kuota kegiatan ini sudah penuh (' . $event->quota . ' peserta).'])
+                    ->withInput();
+            }
+        }
 
         Registration::create($validated);
 
@@ -56,7 +93,46 @@ class RegistrationController extends Controller
             'participant_id'    => 'required|exists:participants,id',
             'registration_date' => 'required|date',
             'status'            => 'required|in:pending,confirmed,cancelled',
+        ], [
+            'event_id.required'          => 'Kegiatan wajib dipilih.',
+            'event_id.exists'            => 'Kegiatan yang dipilih tidak valid.',
+            'participant_id.required'    => 'Peserta wajib dipilih.',
+            'participant_id.exists'      => 'Peserta yang dipilih tidak valid.',
+            'registration_date.required' => 'Tanggal pendaftaran wajib diisi.',
+            'registration_date.date'     => 'Format tanggal pendaftaran tidak valid.',
+            'status.required'            => 'Status pendaftaran wajib dipilih.',
+            'status.in'                  => 'Status pendaftaran tidak valid.',
         ]);
+
+        // load target event to check quota limit
+        $event = Event::findOrFail($validated['event_id']);
+
+        // reject duplicate active registration excluding current record
+        $alreadyRegistered = Registration::where('event_id', $event->id)
+            ->where('participant_id', $validated['participant_id'])
+            ->where('status', '!=', 'cancelled')
+            ->where('id', '!=', $registration->id)
+            ->exists();
+
+        if ($alreadyRegistered) {
+            return back()
+                ->withErrors(['participant_id' => 'Peserta ini sudah terdaftar pada kegiatan tersebut.'])
+                ->withInput();
+        }
+
+        // count other active registrations so updating the same row does not falsely block
+        if ($validated['status'] !== 'cancelled') {
+            $activeCount = Registration::where('event_id', $event->id)
+                ->where('status', '!=', 'cancelled')
+                ->where('id', '!=', $registration->id)
+                ->count();
+
+            if ($activeCount >= $event->quota) {
+                return back()
+                    ->withErrors(['event_id' => 'Kuota kegiatan ini sudah penuh (' . $event->quota . ' peserta).'])
+                    ->withInput();
+            }
+        }
 
         $registration->update($validated);
 
