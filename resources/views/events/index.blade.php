@@ -5,7 +5,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="fw-bold mb-0">Daftar Kegiatan</h3>
-    <a href="{{ route('registrations.create') }}" class="btn btn-dark">+ Tambah Kegiatan</a>
+    <a href="{{ route('events.create') }}" class="btn btn-dark">+ Tambah Kegiatan</a>
 </div>
 
 <div class="card border-0 shadow-sm">
