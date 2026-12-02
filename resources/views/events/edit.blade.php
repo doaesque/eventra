@@ -31,7 +31,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="event_date" class="form-label">Tanggal Kegiatan</label>
-                            <input type="date" name="event_date" id="event_date" class="form-control @error('event_date') is-invalid @enderror" value="{{ old('event_date', $event->event_date) }}" required>
+                            <input type="date" name="event_date" id="event_date" min="2000-01-01" max="2099-12-31" class="form-control @error('event_date') is-invalid @enderror" value="{{ old('event_date', $event->event_date) }}" required>
                             @error('event_date')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
